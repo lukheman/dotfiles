@@ -14,13 +14,14 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-hl.monitor({
-	output = "eDP-1",
-	mode = "preferred",
-	position = "auto",
-	scale = "auto",
-	disabled = true,
-})
+
+-- hl.monitor({
+-- 	output = "eDP-1",
+-- 	mode = "preferred",
+-- 	position = "auto",
+-- 	scale = "auto",
+-- 	disabled = true,
+-- })
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -40,12 +41,14 @@ local menu = "hyprlauncher"
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
 -- Or execute your favorite apps at launch like this:
 --
+
+local ipc = "qs -c noctalia-shell ipc call"
+
 hl.on("hyprland.start", function()
 	-- hl.exec_cmd(terminal)
 
 	hl.exec_cmd("nm-applet")
-	hl.exec_cmd("waybar")
-	hl.exec_cmd("awww-daemon")
+	hl.exec_cmd("qs -c noctalia-shell")
 end)
 
 -------------------------------
@@ -82,13 +85,13 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
 	general = {
-		gaps_in = 3,
-		gaps_out = 6,
+		gaps_in = 1,
+		gaps_out = 0,
 
-		border_size = 2,
+		border_size = 0,
 
 		col = {
-			active_border = { colors = { "rgba(67b0e8aa)" }, angle = 45 },
+			active_border = { colors = { "rgba(dadadaaa)" }, angle = 45 },
 			inactive_border = "rgba(595959aa)",
 		},
 
@@ -169,6 +172,20 @@ hl.window_rule({
 	-- border_size = 0,
 	-- rounding = 0,
 	opacity = 0.90,
+})
+
+hl.window_rule({
+	name = "floating",
+	match = { class = "nemo" },
+	float = true,
+	size = { 800, 600 },
+})
+
+hl.window_rule({
+	name = "floating",
+	match = { class = "org.kde.dolphin" },
+	float = true,
+	size = { 800, 600 },
 })
 
 -- hl.window_rule({
@@ -255,9 +272,13 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- custom
 -- Toggle Waybar (Sembunyikan / Tampilkan)
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("killall -SIGUSR1 waybar"))
-hl.bind("SUPER + P", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy'))
-hl.bind("SUPER + M", hl.dsp.exec_cmd("~/.config/hypr/scripts/awww-main-wallpapers.sh"))
+-- hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("killall -SIGUSR1 waybar"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(ipc .. " bar toggle"))
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy'))
+-- hl.bind("SUPER + M", hl.dsp.exec_cmd("~/.config/hypr/scripts/awww-main-wallpapers.sh"))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(ipc .. " wallpaper random"))
+hl.bind(mainMod .. " + SEMICOLON", hl.dsp.exec_cmd(ipc .. " darkMode toggle"))
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(ipc .. " sessionMenu lockAndSuspend"))
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 -- hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
@@ -271,9 +292,9 @@ hl.bind(
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(ipc .. " launcher toggle"))
 -- hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
+hl.bind(mainMod .. " + B", hl.dsp.layout("togglesplit")) -- dwindle only
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
@@ -302,28 +323,16 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind(
-	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-	{ locked = true, repeating = true }
-)
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(ipc .. " volume increase"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(ipc .. " volume decrease"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd(ipc .. " volume muteOutput"), { locked = true, repeating = true })
 hl.bind(
 	"XF86AudioMicMute",
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(ipc .. " brightness increase"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(ipc .. " brightness decrease"), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })

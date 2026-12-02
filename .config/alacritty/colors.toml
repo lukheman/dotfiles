@@ -1,6 +1,6 @@
 [colors.primary]
-background = "#141b1e"
-foreground = "#dadada"
+background = "#000000"
+foreground = "#6c6c6c"
 
 [colors.cursor]
 cursor = "#dadada"

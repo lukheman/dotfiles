@@ -32,6 +32,8 @@ function shon
     ssh-add ~/.ssh/akmal
 end
 
+fish_add_path "/home/akmal/fvm/bin"
+
 # # Setiap kali pindah direktori, simpan ke file
 # function save_pwd --on-variable PWD
 #     echo $PWD > ~/.last_dir
@@ -42,11 +44,14 @@ end
 #     end
 # end
 
+# di config.fish (aman di-commit)
+if test -f ~/.config/fish/secrets.fish
+    source ~/.config/fish/secrets.fish
+end
+
 export EDITOR="nvim"
 export DESKTOP_SESSION="bspwm"
 export TMUXP_CONFIGDIR=$HOME/.tmuxp
-
-export GEMINI_API_KEY="AIzaSyBQRAb8xBmud3LQPooegzrcy_n9Yex9uv4"
 export ANTHROPIC_AUTH_TOKEN=ollama
 export ANTHROPIC_API_KEY=""
 export ANTHROPIC_BASE_URL=http://localhost:11434
@@ -108,7 +113,7 @@ alias migrate:fresh="php artisan migrate:fresh"
 alias migrate:seed="php artisan migrate:fresh --seed"
 
 alias y="yazi"
-alias aplikasita="php artisan serve --port 8080"
+# alias aplikasita="php artisan serve --port 8080"
 
 # Created by `pipx` on 2024-07-20 10:24:03
 set PATH $PATH /home/akmal/.local/bin
@@ -119,8 +124,8 @@ set -U fish_user_paths $HOME/.config/composer/vendor/bin $fish_user_paths
 # set -gx QT_QPA_PLATFORM xcb
 # set -gx QT_QPA_PLATFORM xcb
 
-set -x PATH /usr/lib/jvm/java-25-openjdk/bin $PATH
-set -x JAVA_HOME /usr/lib/jvm/java-25-openjdk
+set -x PATH /usr/lib/jvm/java-17-openjdk/bin $PATH
+set -x JAVA_HOME /usr/lib/jvm/java-17-openjdk
 
 # Android SDK
 set -x ANDROID_SDK_ROOT /opt/android-sdk
